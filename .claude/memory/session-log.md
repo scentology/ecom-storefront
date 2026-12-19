@@ -177,3 +177,8 @@
 - Cards and the home combos carousel say "Build your own"; percent-priced builders show "N% off your picks" (their price is 0).
 - Account order page groups a build's lines under the combo (`groupOrderLines`).
 - Not done: order emails (API templates) still list the picks as separate lines.
+
+## 2026-12-19 — combo kinds (deployed c8e7f11 → aa996e2)
+- `ComboBadge` (dark "Build your own" / light "Ready-made set"); `comboKind`/`comboKindLabel` in useCatalog; badges on cards, home carousel, product page, search.
+- `/combos?kind=build-your-own|ready-made` tabs (API `combo_type=builder|fixed`), per-tab hero/SEO, how-it-works strip on build-your-own, explainer cards on All. Menu/section links come resolved from the API with `?kind=`.
+- Production still needs the admin to add a build-your-own home carousel and menu link (see ecom-api in-progress.md).
