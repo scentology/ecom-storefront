@@ -23,7 +23,7 @@ defineProps({ section: { type: Object, required: true } })
                 <ProductComboBadge :product="p" class="absolute left-3 bottom-3" />
                 <span v-if="comboSaving(p)" class="absolute left-3 top-3 rounded-full bg-gold-light text-noir-900 text-[0.68rem] font-bold uppercase tracking-wide px-2.5 py-1">Save up to {{ money(comboSaving(p)) }}</span>
               </div>
-              <p class="text-center mt-4 text-[0.65rem] tracking-[0.2em] uppercase text-cream/50">{{ comboKindLabel(p) || 'Combo' }}</p>
+              <p class="text-center mt-4 text-[0.65rem] tracking-[0.2em] uppercase text-cream/50">{{ comboLabel(p, p.variants?.[0]?.bundle?.length || 0) || 'Combo' }}</p>
               <p class="text-center mt-1 font-display text-xl">{{ p.title }}</p>
               <p v-if="builderPrice(p)" class="text-center mt-1 text-sm text-gold-light font-semibold">{{ builderPrice(p) }}</p>
               <p v-else class="text-center mt-1 text-sm tabular-nums"><span class="text-gold-light font-semibold">{{ money(priceOf(p).min) }}</span> <s v-if="priceOf(p).was" class="text-cream/45 ml-1">{{ money(priceOf(p).was) }}</s></p>
