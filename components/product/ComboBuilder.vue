@@ -74,7 +74,7 @@ const addToBag = () => {
           <div class="min-w-0 flex-1 flex flex-col">
             <NuxtLink :to="`/products/${p.slug}`" class="text-sm font-medium text-noir-800 leading-snug hover:underline" target="_blank">{{ p.title }}</NuxtLink>
             <span v-if="p.brand" class="text-xs text-ink-faint">{{ p.brand.name }}</span>
-            <select v-if="p.variants.length > 1" v-model="sizeOf[`${g.key}/${p._id}`]" class="s-input !py-1 !text-xs mt-1.5" :aria-label="`Size of ${p.title}`">
+            <select v-if="p.variants.length > 1" :value="variantOf(g, p)?._id" class="s-input !py-1 !text-xs mt-1.5" :aria-label="`Size of ${p.title}`" @change="sizeOf[`${g.key}/${p._id}`] = $event.target.value">
               <option v-for="v in p.variants" :key="v._id" :value="v._id" :disabled="v.online_stock <= 0">{{ sizeText(v) || 'One size' }} · {{ money(v.sale_price) }}{{ v.online_stock <= 0 ? ' · sold out' : '' }}</option>
             </select>
             <span v-else class="text-xs text-ink-soft mt-1 tabular-nums">{{ sizeText(p.variants[0]) }}<template v-if="sizeText(p.variants[0])"> · </template>{{ money(p.variants[0].sale_price) }}</span>
