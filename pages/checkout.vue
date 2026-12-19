@@ -17,7 +17,7 @@ const fulfilment = ref('delivery')
 const pickupStores = ref([])
 const pickupId = ref('')
 const loadStores = async () => {
-  const ids = cart.lines.value.map((l) => l.variant_id)
+  const ids = cart.variantIds()
   if (!ids.length) { pickupStores.value = []; return }
   try {
     const all = (await api('/stores', { query: { variant_id: ids } })).data || []
@@ -82,7 +82,7 @@ const price = async () => {
   if ((pickup ? !pickupId.value : !addressId.value) || !cart.lines.value.length) { priced.value = null; return }
   pricing.value = true; error.value = ''
   try {
-    const body = { ...(pickup ? {} : { address_id: addressId.value }), items: cart.lines.value.map((l) => ({ product_id: l.product_id, variant_id: l.variant_id, quantity: l.qty })) }
+    const body = { ...(pickup ? {} : { address_id: addressId.value }), items: cart.items() }
     // reuse the cart once made, so re-pricing doesn't leave a trail of carts behind
     const res = priced.value?.cart_id
       ? await auth.request(`/carts/${priced.value.cart_id}`, { method: 'PUT', body })
@@ -258,8 +258,8 @@ const place = async () => {
         <ul class="mt-5 divide-y divide-line">
           <li v-for="l in cart.lines.value" :key="l.variant_id" class="py-3 flex gap-3 text-sm">
             <img v-if="l.thumb" :src="l.thumb" alt="" class="w-14 h-16 rounded-lg object-contain p-1 bg-white ring-1 ring-line">
-            <span class="flex-1 min-w-0"><span class="block font-medium truncate">{{ l.title }}</span><span class="text-ink-faint text-xs">{{ Object.values(l.attrs || {}).join(' · ') }} · × {{ l.qty }}</span></span>
-            <span class="tabular-nums">{{ money(l.price * l.qty) }}</span>
+            <span class="flex-1 min-w-0"><span class="block font-medium truncate">{{ l.title }}</span><span class="text-ink-faint text-xs">{{ l.picks ? l.picks.map((x) => [x.title, x.size].filter(Boolean).join(' ')).join(', ') : Object.values(l.attrs || {}).join(' · ') }} · × {{ l.qty }}</span></span>
+            <span class="tabular-nums">{{ money(cart.lineTotal(l)) }}</span>
           </li>
         </ul>
         <dl class="mt-4 pt-4 border-t border-line space-y-2 text-sm tabular-nums">

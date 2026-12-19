@@ -168,3 +168,12 @@
 
 - `ProductWhenToWear`: icon + coloured bar per season and day / night from `product.when_to_wear`, no numbers. Products
   without ratings keep the Season attribute icons. Occasion chips stay under either.
+
+## 2026-12-19 — Build-your-own combos (branch feat/combo-builder)
+
+- A combo with `builder` renders `ProductComboBuilder` on its product page instead of sizes / add to bag: groups of products,
+  a size each, live price (`utils/combos.js` `comboPrice`, mirrors the API), one bag line per build (`variant_id` "combo:…",
+  `combo` picks sent to the API cart, `picks` shown in the bag and checkout).
+- Cards and the home combos carousel say "Build your own"; percent-priced builders show "N% off your picks" (their price is 0).
+- Account order page groups a build's lines under the combo (`groupOrderLines`).
+- Not done: order emails (API templates) still list the picks as separate lines.

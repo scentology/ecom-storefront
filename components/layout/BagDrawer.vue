@@ -32,14 +32,17 @@ const attrs = (a) => Object.values(a || {}).join(' · ')
               </NuxtLink>
               <div class="flex-1 min-w-0">
                 <NuxtLink :to="`/products/${l.slug}`" class="font-medium leading-snug hover:underline" @click="close">{{ l.title }}</NuxtLink>
-                <p v-if="attrs(l.attrs)" class="text-xs text-ink-faint mt-0.5">{{ attrs(l.attrs) }}</p>
+                <ul v-if="l.picks" class="text-xs text-ink-faint mt-0.5 space-y-0.5">
+                  <li v-for="(x, i) in l.picks" :key="i">{{ x.title }}<template v-if="x.size"> · {{ x.size }}</template></li>
+                </ul>
+                <p v-else-if="attrs(l.attrs)" class="text-xs text-ink-faint mt-0.5">{{ attrs(l.attrs) }}</p>
                 <div class="flex items-center justify-between mt-3">
                   <div class="inline-flex items-center rounded-full border border-line-strong">
                     <button class="p-2" aria-label="One less" @click="cart.setQty(l.variant_id, l.qty - 1)"><Icon name="lucide:minus" class="w-3.5 h-3.5" /></button>
                     <span class="w-6 text-center text-sm tabular-nums">{{ l.qty }}</span>
                     <button class="p-2" aria-label="One more" :disabled="l.max > 0 && l.qty >= l.max" @click="cart.setQty(l.variant_id, l.qty + 1)"><Icon name="lucide:plus" class="w-3.5 h-3.5" /></button>
                   </div>
-                  <span class="font-semibold tabular-nums">{{ money(l.price * l.qty) }}</span>
+                  <span class="font-semibold tabular-nums">{{ money(cart.lineTotal(l)) }}</span>
                 </div>
                 <button class="text-xs text-ink-faint hover:text-sale mt-2" @click="cart.remove(l.variant_id)">Remove</button>
               </div>

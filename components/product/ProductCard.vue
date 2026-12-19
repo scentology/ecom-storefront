@@ -42,7 +42,8 @@ const soldOut = computed(() => (props.product.variants || []).length > 0 && onli
           <span v-for="c in colours.slice(0, 5)" :key="c.name" class="w-3 h-3 rounded-full ring-1 ring-black/15" :style="{ background: c.hex }" :title="c.name" />
           <span v-if="colours.length > 5" class="text-[0.68rem] text-ink-faint">+{{ colours.length - 5 }}</span>
         </p>
-        <p class="mt-1.5 text-sm tabular-nums">
+        <p v-if="builderPrice(product)" class="mt-1.5 text-sm font-semibold text-noir-800">{{ builderPrice(product) }}</p>
+        <p v-else class="mt-1.5 text-sm tabular-nums">
           <span v-if="price.max > price.min" class="text-ink-faint">From </span>
           <span class="font-semibold text-noir-800">{{ money(price.min) }}</span>
           <s v-if="price.was" class="ml-1.5 text-ink-faint">{{ money(price.was) }}</s>

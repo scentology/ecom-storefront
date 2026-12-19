@@ -94,10 +94,16 @@ watch(order, async (o) => {
 
         <div class="mt-8 grid md:grid-cols-[1fr_18rem] gap-6">
           <ul class="rounded-2xl bg-white ring-1 ring-line divide-y divide-line">
-            <li v-for="p in order.products" :key="p.variant_id" class="p-4 flex gap-4">
-              <img :src="p.product_thumb" alt="" class="w-16 h-20 rounded-lg object-contain p-1 bg-white ring-1 ring-line">
-              <div class="flex-1 min-w-0"><p class="font-medium">{{ p.product_title }}</p><p class="text-xs text-ink-faint">{{ Object.values(p.variant_attributes || {}).join(' · ') }} · × {{ p.quantity }}</p></div>
-              <p class="tabular-nums">{{ money(p.total_amount) }}</p>
+            <li v-for="(g, gi) in groupOrderLines(order.products)" :key="g.combo?.key || `${g.lines[0].variant_id}-${gi}`" class="p-4">
+              <div v-if="g.combo" class="flex items-baseline justify-between gap-3 mb-3">
+                <p class="font-medium"><Icon name="lucide:gift" class="w-4 h-4 inline -mt-0.5 text-gold-dark" /> {{ g.combo.title }}<span v-if="g.combo.qty > 1" class="text-ink-faint"> × {{ g.combo.qty }}</span></p>
+                <p class="tabular-nums">{{ money(g.combo.total) }}<span v-if="g.combo.saving" class="block text-xs text-green-700 text-right">saved {{ money(g.combo.saving) }}</span></p>
+              </div>
+              <div v-for="p in g.lines" :key="p.variant_id" class="flex gap-4" :class="g.combo ? 'pl-4 mt-2 first:mt-0' : ''">
+                <img :src="p.product_thumb" alt="" :class="g.combo ? 'w-10 h-12' : 'w-16 h-20'" class="rounded-lg object-contain p-1 bg-white ring-1 ring-line">
+                <div class="flex-1 min-w-0"><p :class="g.combo ? 'text-sm' : 'font-medium'">{{ p.product_title }}</p><p class="text-xs text-ink-faint">{{ Object.values(p.variant_attributes || {}).join(' · ') }} · × {{ p.quantity }}</p></div>
+                <p v-if="!g.combo" class="tabular-nums">{{ money(p.total_amount) }}</p>
+              </div>
             </li>
           </ul>
           <aside class="space-y-4">

@@ -95,7 +95,17 @@ export const isFragrance = (p) => {
 }
 
 /** "Combo · 3 scents" for fragrance combos, "Combo · 3 items" for everything else. */
-export const comboLabel = (p, n) => `Combo · ${n} ${isFragrance(p) ? (n === 1 ? 'scent' : 'scents') : (n === 1 ? 'item' : 'items')}`
+export const comboLabel = (p, n) => {
+  if (p?.builder) n = builderPicks(p)
+  const what = `${n} ${isFragrance(p) ? (n === 1 ? 'scent' : 'scents') : (n === 1 ? 'item' : 'items')}`
+  return p?.builder ? `Build your own · pick ${what}` : `Combo · ${what}`
+}
+
+/** A combo the shopper builds: the most they pick in all. */
+export const builderPicks = (p) => (p?.builder?.groups || []).reduce((n, g) => n + (g.max || 0), 0)
+
+/** How a build-your-own combo is priced, for cards: a fixed price, or a percent off what's picked. */
+export const builderPrice = (p) => (p?.builder?.pricing === 'percent' ? `${p.builder.percent}% off your picks` : '')
 
 /** The size chart a product uses: its sub category's, else its category's (from the product or the category tree). */
 export const sizeChartFor = (p, categories = []) => {

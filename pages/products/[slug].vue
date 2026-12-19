@@ -157,6 +157,8 @@ useHead({
           <span v-if="p.featured" class="rounded-full bg-gold/15 text-gold-dark text-[0.7rem] font-semibold tracking-wide uppercase px-3 py-1">Featured</span>
         </div>
         <p v-if="p.subtitle" class="text-ink-soft mt-3 text-lg">{{ p.subtitle }}</p>
+        <ProductComboBuilder v-if="p.builder" :product="p" />
+        <template v-else>
         <p class="mt-6 flex items-baseline gap-3 tabular-nums">
           <span class="text-3xl font-semibold text-noir-900">{{ money(price.min) }}</span>
           <s v-if="price.was" class="text-ink-faint text-lg">{{ money(price.was) }}</s>
@@ -220,6 +222,7 @@ useHead({
         </div>
 
         <ClientOnly><ProductStoreStock :variant-id="variant?._id" /></ClientOnly>
+        </template>
 
         <ul class="mt-8 grid grid-cols-2 gap-3 text-sm">
           <li class="rounded-xl bg-white ring-1 ring-line p-4 flex gap-3"><Icon name="lucide:truck" class="w-5 h-5 text-noir-800 shrink-0" /> Delivery in 1–4 days</li>
@@ -313,7 +316,7 @@ useHead({
     <ProductSizeGuide v-model="guideOpen" :chart="sizeChart" :title="categoryLabel(p) ? `${categoryLabel(p)} sizes` : p.title" :current="sizePick" />
     <!-- phones: buy bar -->
     <Transition enter-from-class="translate-y-full" enter-active-class="transition duration-300" leave-to-class="translate-y-full" leave-active-class="transition duration-200">
-      <div v-if="stickyBuy" class="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-noir-900 text-cream px-4 py-3 flex items-center gap-3 shadow-lift">
+      <div v-if="stickyBuy && !p.builder" class="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-noir-900 text-cream px-4 py-3 flex items-center gap-3 shadow-lift">
         <span class="min-w-0 flex-1"><span class="block text-sm truncate">{{ p.title }}</span><span class="block text-xs text-gold-light tabular-nums">{{ money(price.min) }}<template v-if="variant"> · {{ Object.values(variant.attributes || {}).join(' ') }}</template></span></span>
         <button v-if="inStock" class="s-btn-gold !py-2.5 !px-5" @click="addToBag">Add to bag</button>
         <button v-else class="s-btn-gold !py-2.5 !px-5" :aria-pressed="saved.has(p._id)" @click="saved.toggle(p._id, variant?._id, p)"><Icon name="lucide:heart" class="w-4 h-4" :class="saved.has(p._id) ? 'fill-current' : ''" /> {{ saved.has(p._id) ? 'Saved' : 'Sold out · Save it' }}</button>

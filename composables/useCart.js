@@ -1,5 +1,7 @@
 // Shopping bag kept in the browser until checkout (the API cart is created at checkout).
 // Line: { variant_id, product_id, slug, title, thumb, attrs, price, was, qty, max }
+// A built combo is one line too: variant_id is a key of its own ("combo:…"), plus combo (the picks the API
+// takes), build (to price it, utils/combos.js) and picks (titles and sizes to show).
 
 const KEY = 'ecom_bag_v1'
 
@@ -19,7 +21,8 @@ export function useCart() {
   }
 
   const count = computed(() => lines.value.reduce((n, l) => n + l.qty, 0))
-  const subtotal = computed(() => lines.value.reduce((n, l) => n + l.qty * l.price, 0))
+  const lineTotal = (l) => (l.build ? comboPrice(l.build, l.qty).total : l.qty * l.price)
+  const subtotal = computed(() => lines.value.reduce((n, l) => n + lineTotal(l), 0))
 
   const add = (line, qty = 1) => {
     // a known stock of 0 is sold out (only an unknown max means no limit)
@@ -32,7 +35,7 @@ export function useCart() {
     if (existing) existing.qty = cap(existing.qty + qty)
     else lines.value.push({ ...line, qty: cap(qty) })
     // a toast, not the drawer: shoppers keep browsing and open the bag when they want
-    const size = Object.values(line.attrs || {}).join(' · ')
+    const size = line.picks ? line.picks.map((x) => x.title).join(', ') : Object.values(line.attrs || {}).join(' · ')
     useToast().show({ title: 'Added to your bag', body: [line.title, size].filter(Boolean).join(' · '), image: line.thumb, action: { label: 'View bag', run: () => { open.value = true } } })
   }
   const setQty = (variantId, qty) => {
@@ -44,5 +47,10 @@ export function useCart() {
   const remove = (variantId) => { lines.value = lines.value.filter((x) => x.variant_id !== variantId) }
   const clear = () => { lines.value = []; giftMessage.value = '' }
 
-  return { lines, open, count, subtotal, add, setQty, remove, clear, giftMessage }
+  // what the API cart / order takes for each line
+  const items = () => lines.value.map((l) => (l.combo ? { product_id: l.product_id, quantity: l.qty, combo: l.combo } : { product_id: l.product_id, variant_id: l.variant_id, quantity: l.qty }))
+  // the real variants in the bag (a combo counts as its picks)
+  const variantIds = () => [...new Set(lines.value.flatMap((l) => (l.combo ? l.combo.picks.map((x) => x.variant_id) : [l.variant_id])))]
+
+  return { lines, open, count, subtotal, lineTotal, items, variantIds, add, setQty, remove, clear, giftMessage }
 }
