@@ -151,13 +151,15 @@ useHead({
         </p>
         <h1 class="s-title text-4xl sm:text-5xl text-noir-800 mt-2">{{ p.title }}</h1>
         <a v-if="p.rating?.count" href="#reviews" class="inline-flex items-center gap-2 mt-3 text-sm text-ink-soft hover:text-noir-800"><ProductStars :value="p.rating.average" /> {{ p.rating.average.toFixed(1) }} · {{ p.rating.count }} {{ p.rating.count === 1 ? 'review' : 'reviews' }}</a>
-        <div v-if="limited || p.featured || allSoldOut" class="flex gap-2 mt-3">
+        <div v-if="p.is_combo || limited || p.featured || allSoldOut" class="flex flex-wrap gap-2 mt-3">
+          <ProductComboBadge v-if="p.is_combo" :product="p" class="!shadow-none" />
           <span v-if="allSoldOut" class="rounded-full bg-ink/80 text-white text-[0.7rem] font-semibold tracking-wide uppercase px-3 py-1">Sold out</span>
           <span v-if="limited" class="rounded-full bg-noir-800 text-gold-light text-[0.7rem] font-semibold tracking-wide uppercase px-3 py-1">Limited edition</span>
           <span v-if="p.featured" class="rounded-full bg-gold/15 text-gold-dark text-[0.7rem] font-semibold tracking-wide uppercase px-3 py-1">Featured</span>
         </div>
         <p v-if="p.subtitle" class="text-ink-soft mt-3 text-lg">{{ p.subtitle }}</p>
         <ProductComboBuilder v-if="p.builder" :product="p" />
+        <p v-else-if="comboKind(p) === 'builder'" class="mt-6 rounded-2xl bg-cream-deep/70 px-5 py-4 text-ink-soft">This combo isn't ready to build yet. Please check back soon.</p>
         <template v-else>
         <p class="mt-6 flex items-baseline gap-3 tabular-nums">
           <span class="text-3xl font-semibold text-noir-900">{{ money(price.min) }}</span>
@@ -316,7 +318,7 @@ useHead({
     <ProductSizeGuide v-model="guideOpen" :chart="sizeChart" :title="categoryLabel(p) ? `${categoryLabel(p)} sizes` : p.title" :current="sizePick" />
     <!-- phones: buy bar -->
     <Transition enter-from-class="translate-y-full" enter-active-class="transition duration-300" leave-to-class="translate-y-full" leave-active-class="transition duration-200">
-      <div v-if="stickyBuy && !p.builder" class="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-noir-900 text-cream px-4 py-3 flex items-center gap-3 shadow-lift">
+      <div v-if="stickyBuy && comboKind(p) !== 'builder'" class="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-noir-900 text-cream px-4 py-3 flex items-center gap-3 shadow-lift">
         <span class="min-w-0 flex-1"><span class="block text-sm truncate">{{ p.title }}</span><span class="block text-xs text-gold-light tabular-nums">{{ money(price.min) }}<template v-if="variant"> · {{ Object.values(variant.attributes || {}).join(' ') }}</template></span></span>
         <button v-if="inStock" class="s-btn-gold !py-2.5 !px-5" @click="addToBag">Add to bag</button>
         <button v-else class="s-btn-gold !py-2.5 !px-5" :aria-pressed="saved.has(p._id)" @click="saved.toggle(p._id, variant?._id, p)"><Icon name="lucide:heart" class="w-4 h-4" :class="saved.has(p._id) ? 'fill-current' : ''" /> {{ saved.has(p._id) ? 'Saved' : 'Sold out · Save it' }}</button>

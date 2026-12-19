@@ -23,12 +23,22 @@ const set = (patch) => {
 const search = ref(q.value.q || '')
 let timer
 watch(search, (v) => { clearTimeout(timer); timer = setTimeout(() => set({ q: v.trim() || undefined }), 300) })
-useSeoMeta({ title: 'Combos & sets', description: 'Expertly paired sets, priced below buying them one by one.' })
+useSeoMeta({ title: 'Combos & sets', description: 'Ready-made sets and combos you build yourself, priced below buying them one by one.' })
 </script>
 
 <template>
   <div>
-    <UiPageHero eyebrow="Curated sets" title="Combos & sets" :note="pending ? 'Loading…' : `${total} expertly paired ${total === 1 ? 'set' : 'sets'}, priced to save`" />
+    <UiPageHero eyebrow="Curated sets" title="Combos & sets" :note="pending ? 'Loading…' : `${total} ${total === 1 ? 'combo' : 'combos'}, priced to save`" />
+    <div class="s-container pt-8 grid sm:grid-cols-2 gap-3">
+      <div class="flex items-start gap-3 rounded-2xl bg-white ring-1 ring-line p-4">
+        <span class="w-9 h-9 shrink-0 rounded-full bg-cream-deep text-noir-800 flex items-center justify-center"><Icon name="lucide:package" class="w-4 h-4" /></span>
+        <p class="text-sm text-ink-soft"><span class="block font-semibold text-noir-800">Ready-made sets</span>Paired for you: everything in the set comes together at one price.</p>
+      </div>
+      <div class="flex items-start gap-3 rounded-2xl bg-noir-900 text-cream p-4">
+        <span class="w-9 h-9 shrink-0 rounded-full bg-white/10 text-gold-light flex items-center justify-center"><Icon name="lucide:list-checks" class="w-4 h-4" /></span>
+        <p class="text-sm text-cream/75"><span class="block font-semibold text-gold-light">Build your own</span>Choose what goes in from a list we've picked, and the combo price applies to your picks.</p>
+      </div>
+    </div>
     <div class="border-b border-line bg-cream-deep/60">
       <div class="s-container py-4 flex flex-wrap items-center gap-3">
         <input v-model="search" class="s-input !py-2.5 sm:!w-80" placeholder="Search combos" aria-label="Search combos">

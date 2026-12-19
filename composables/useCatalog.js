@@ -96,10 +96,18 @@ export const isFragrance = (p) => {
 
 /** "Combo · 3 scents" for fragrance combos, "Combo · 3 items" for everything else. */
 export const comboLabel = (p, n) => {
-  if (p?.builder) n = builderPicks(p)
+  const builder = comboKind(p) === 'builder'
+  if (builder) n = builderPicks(p)
+  if (!n) return comboKindLabel(p)
   const what = `${n} ${isFragrance(p) ? (n === 1 ? 'scent' : 'scents') : (n === 1 ? 'item' : 'items')}`
-  return p?.builder ? `Build your own · pick ${what}` : `Combo · ${what}`
+  return builder ? `Build your own · pick ${what}` : `Ready-made set · ${what}`
 }
+
+/** A combo's kind: 'builder' (the shopper picks what goes in), 'fixed' (a ready-made set), '' when not a combo. */
+export const comboKind = (p) => (!p?.is_combo ? '' : p.combo_type || (p.builder ? 'builder' : 'fixed'))
+
+/** What shoppers call each kind. */
+export const comboKindLabel = (p) => ({ builder: 'Build your own', fixed: 'Ready-made set' })[comboKind(p)] || ''
 
 /** A combo the shopper builds: the most they pick in all. */
 export const builderPicks = (p) => (p?.builder?.groups || []).reduce((n, g) => n + (g.max || 0), 0)

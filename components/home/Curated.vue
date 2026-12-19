@@ -23,7 +23,7 @@ const sizes = (p) => (p.options?.length ? p.options.map((o) => (o.values || []).
                 </span>
               </NuxtLink>
               <div class="text-center">
-                <p class="text-xs tracking-[0.2em] uppercase text-gold">{{ p.brand?.name || (p.is_combo ? 'Combo' : '') }}</p>
+                <p class="text-xs tracking-[0.2em] uppercase text-gold">{{ p.brand?.name || (p.is_combo ? comboKindLabel(p) : '') }}</p>
                 <h3 class="font-display text-4xl sm:text-5xl mt-3 leading-tight">{{ p.title }}</h3>
                 <p class="mt-5 text-cream/70 text-sm leading-relaxed line-clamp-3 max-w-md mx-auto">{{ p.description }}</p>
                 <p class="mt-6 tabular-nums"><span v-if="priceOf(p).max > priceOf(p).min" class="text-cream/60 text-sm mr-2">From</span><span class="text-2xl font-semibold">{{ money(priceOf(p).min) }}</span></p>
